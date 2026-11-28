@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6-rc.2] - 2026-11-29
+
+- Bundle SyndaMorph Runtime with Unpacker so portable custom blocks and production pages use one active plugin.
+- Honor an already-active standalone Runtime during migration, then fall back to the bundled renderer when the standalone copy is deactivated.
+- Keep Gateway connection fields available for retry after a recoverable failure.
+- Keep rendering independent of Gateway connections and leases. Verify the bundled Runtime inventory when packaging the plugin.
+
 ## [0.1.6-rc.1] - 2026-11-28
 
 - Install selected Gutenberg pages as unpublished drafts and Patterns as unsynced WordPress records.

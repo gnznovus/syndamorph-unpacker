@@ -1,12 +1,10 @@
 # SyndaMorph Unpacker
 
-Standalone client-side WordPress plugin for importing SyndaMorph artifact packages as native Gutenberg patterns and saving persistent, versioned local archives.
-
-**This is the independence POC.** Core text/layout blocks only; no API key, inference, or dependency on SyndaMorph. Published patterns are stored as native WordPress `wp_block` posts; archives are in `wp-content/uploads/syndamorph-unpacker-archives/` and survive plugin deactivation/removal (subject to site storage retention).
+WordPress plugin for importing SyndaMorph packages as native Gutenberg drafts or Patterns. It includes the Runtime for SyndaMorph custom blocks and layouts. A Gateway connection is optional for local imports and can be disconnected after delivery.
 
 ## Install and test
 
-Install a built ZIP containing `syndamorph-unpacker-poc/`, activate the plugin, then open **Tools → Unpacker POC**. Import the bundled mock or upload a compatible package ZIP. Deactivate/delete the plugin and verify the pattern remains editable and archived files remain under uploads.
+Install `syndamorph-unpacker-poc.zip`, activate it, then open **Tools → Unpacker POC**. Keep the plugin active to render custom blocks and layouts. WordPress can render Core-only Patterns after deactivation. Archives are stored under `wp-content/uploads/syndamorph-unpacker-archives/`.
 
 See [plugin documentation](syndamorph-unpacker-poc/README.md) and [updater test procedure](syndamorph-unpacker-poc/UPDATER-TEST.md).
 
@@ -15,7 +13,7 @@ See [plugin documentation](syndamorph-unpacker-poc/README.md) and [updater test 
 ```sh
 php tests/import-test.php
 php tests/updater-test.php
-python3 scripts/package_release.py . dist/syndamorph-unpacker-poc.zip 0.1.1
+python3 scripts/package_release.py . dist/syndamorph-unpacker-poc.zip 0.1.6-rc.2
 ```
 
 The updater requires a **published stable GitHub Release** with the exact asset `syndamorph-unpacker-poc.zip`. A source archive is not an update package. The release workflow creates a draft and never publishes without approval.

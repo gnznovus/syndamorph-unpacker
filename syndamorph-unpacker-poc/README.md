@@ -1,8 +1,8 @@
 # SyndaMorph Client Unpacker — Independence POC
 
-This is an **independent WordPress plugin**. It has no dependency on SyndaMorph, Purr, any provider, or any API key. It is deliberately limited to self-contained **WordPress Core text/layout blocks**.
+This WordPress plugin imports local ZIPs and optionally downloads leased packages from a Gateway. It includes the local rendering components for SyndaMorph custom blocks and layouts. Keep the plugin active for content that uses those components.
 
-## Exact Playground test
+## Core-only demo
 
 1. In your disposable WordPress Playground, go to **Plugins → Add New → Upload Plugin** and install `syndamorph-unpacker-poc.zip`. Activate it.
 2. Open **Tools → Unpacker POC**. Click **Import built-in mock package** (or upload `syndamorph-mock-package.zip` using **Unpack ZIP**).
@@ -23,11 +23,11 @@ Two files at ZIP root, no directories:
 - `manifest.json`: artifact schema, title, slug, SHA-256, `plugin_required=false`, `runtime=wordpress-core`, empty dependencies/assets.
 - `pattern.blocks.html`: Gutenberg block markup.
 
-No executable scripts, external assets, custom blocks, or plugin-specific namespaces are accepted in this POC. The mock package is bundled with the plugin and also delivered as a separate ZIP for the upload route.
+The legacy Core-only format disallows scripts, external assets, and custom blocks. The schema 2 portable format also supports registered SyndaMorph components and packaged local assets. The mock package uses the legacy format and is available as a built-in example or a ZIP for the upload route.
 
 ## Backup policy
 
-The plugin does **not** register custom blocks, custom render filters or uninstall cleanup. Version files under uploads are snapshots, not runtime dependencies. Re-imports append immutable numbered versions. Editing a saved pattern directly in Gutenberg does **not yet** write another archive version; that belongs to the full unpacker design.
+Version files under uploads are snapshots. Legacy reimports append immutable numbered versions. Editing a saved pattern directly in Gutenberg leaves its archive versions intact.
 
 On Nginx, explicitly deny web access to the archive folder if the deployment can serve it. `.htaccess` and `web.config` guards are included for Apache/IIS. Keep off-site backups for actual disaster recovery. This POC does not guarantee appearance across arbitrary theme changes.
 

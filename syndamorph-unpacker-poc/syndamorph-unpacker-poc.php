@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: SyndaMorph Client Unpacker — Independence POC
- * Description: Standalone proof that Core Gutenberg patterns and physical version archives survive unpacker deactivation.
- * Version: 0.1.6-rc.1
+ * Description: Installs portable Gutenberg content and renders its included SyndaMorph components locally.
+ * Version: 0.1.6-rc.2
  * Update URI: https://github.com/gnznovus/syndamorph-unpacker
  * Requires at least: 6.5
  * Requires PHP: 8.1
@@ -14,7 +14,15 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/gateway-client.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/portable-package.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/portable-install.php';
 
-/** The published output is a WordPress-owned wp_block; no render hooks are registered. */
+// Wait for other plugins' entry points before choosing the bundled Runtime. A legacy
+// standalone Runtime may already own these functions and register its own hooks.
+add_action( 'plugins_loaded', static function (): void {
+    if ( version_compare( $GLOBALS['wp_version'], '6.7', '>=' ) && ! function_exists( 'syndamorph_runtime_components' ) ) {
+        require __DIR__ . '/runtime/syndamorph.php';
+    }
+}, 9 );
+
+/** Legacy Core-only Pattern archive limits. */
 const SMUP_MAX_ZIP_BYTES = 3145728;
 const SMUP_MAX_CONTENT_BYTES = 2097152;
 
@@ -289,7 +297,7 @@ function smup_render_page(): void {
     ?>
     <div class="wrap" style="max-width:980px">
       <h1>Client Unpacker — Independence POC <small style="font-size:0.55em">Gateway integration preview</small></h1>
-      <p>Standalone imports remain available without a Gateway. Connected delivery is optional; installed Core patterns never require online access.</p>
+      <p>Import a local ZIP or connect to a Gateway for leased packages. Imported content renders locally. Keep Unpacker active for SyndaMorph custom blocks and layouts.</p>
       <?php smup_render_update_status(); ?>
       <?php if ( is_wp_error( $notice ) ) : ?>
         <div class="notice notice-error"><p><?php echo esc_html( $notice->get_error_message() ); ?></p></div>
@@ -382,10 +390,9 @@ function smup_render_page(): void {
         <?php endif; ?>
       </div>
       <div style="background:white;border:1px solid #ccd0d4;border-radius:8px;padding:20px;margin:20px 0">
-        <h2 style="margin-top:0">3. Deactivate Unpacker and verify independence</h2>
-        <p>Plugins → Deactivate <strong>SyndaMorph Client Unpacker — Independence POC</strong>. Then visit Appearance → Editor → Patterns (or your WordPress Patterns screen) and find <strong>Independence POC — Core Layout</strong>. Open and edit its Core blocks.</p>
-        <p>Physical backups remain at: <code>wp-content/uploads/syndamorph-unpacker-archives/pattern-{ID}/versions/</code>. They are independent of this plugin directory.</p>
-        <p>The built-in example uses only Core blocks. Portable packages that require custom components continue to use the separate SyndaMorph Runtime. Saved WordPress content and media remain available after Unpacker is removed.</p>
+        <h2 style="margin-top:0">3. Open the Core-only example</h2>
+        <p>Find <strong>Independence POC — Core Layout</strong> in your WordPress Patterns screen to edit its Core blocks. This example renders even when Unpacker is deactivated.</p>
+        <p>Physical backups are stored in <code>wp-content/uploads/syndamorph-unpacker-archives/pattern-{ID}/versions/</code>.</p>
       </div>
     </div>
     <?php

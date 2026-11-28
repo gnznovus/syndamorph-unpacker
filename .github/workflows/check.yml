@@ -14,3 +14,5 @@ jobs:
           php tests/import-test.php
           php tests/gateway-client-test.php
           php tests/updater-test.php
+          VERSION=$(sed -n 's/^ \* Version: //p' syndamorph-unpacker-poc/syndamorph-unpacker-poc.php)
+          python3 scripts/package_release.py . dist/syndamorph-unpacker-poc.zip "$VERSION"

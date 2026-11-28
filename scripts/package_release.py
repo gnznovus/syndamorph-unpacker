@@ -9,6 +9,18 @@ assert ' * Update URI: https://github.com/gnznovus/syndamorph-unpacker' in main
 assert (base / 'includes/updater.php').exists()
 paths = sorted(x for x in base.rglob('*') if x.is_file())
 assert not any(p.is_symlink() for p in paths)
+runtime = base / 'runtime'
+inventory = runtime / 'bundle.sha256'
+runtime_files = {p.relative_to(runtime).as_posix(): p for p in paths if runtime in p.parents and p != inventory}
+expected_hashes = {}
+for line in inventory.read_text(encoding='ascii').splitlines():
+    digest, name = line.split('  ', 1)
+    assert re.fullmatch(r'[0-9a-f]{64}', digest) and name not in expected_hashes, 'Invalid Runtime inventory'
+    expected_hashes[name] = digest
+assert {'syndamorph.php', 'components.php', 'canvas.php'} <= expected_hashes.keys(), 'Incomplete Runtime inventory'
+assert runtime_files.keys() == expected_hashes.keys(), 'Runtime tree does not match its inventory'
+for name, p in runtime_files.items():
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_hashes[name], f'Runtime checksum mismatch: {name}'
 out.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as archive:
     for p in paths:

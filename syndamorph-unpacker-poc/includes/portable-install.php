@@ -138,10 +138,15 @@ function smup_portable_index_media( array $media ): array {
 
 function smup_portable_plan( array $package ): array {
     $manifest = $package['manifest'];
-    $runtime = function_exists( 'syndamorph_runtime_components' ) ? syndamorph_runtime_components() : array();
+    $runtime = array();
+    if ( function_exists( 'syndamorph_runtime_components' ) ) {
+        $runtime = syndamorph_runtime_components();
+    } elseif ( function_exists( '\\SyndaMorph\\Unpacker\\Runtime\\syndamorph_runtime_components' ) ) {
+        $runtime = \SyndaMorph\Unpacker\Runtime\syndamorph_runtime_components();
+    }
     foreach ( $manifest['components'] as $component => $version ) {
         if ( ! is_int( $version ) || ( $runtime[$component] ?? null ) !== $version ) {
-            throw new RuntimeException( 'Install and activate a compatible SyndaMorph Runtime before importing this selection.' );
+            throw new RuntimeException( 'This selection needs compatible SyndaMorph components. Use WordPress 6.7 or newer and update Unpacker. If a standalone SyndaMorph Runtime is active, deactivate it to use the bundled Runtime.' );
         }
     }
     $media = smup_portable_index_media( $manifest['media'] );
