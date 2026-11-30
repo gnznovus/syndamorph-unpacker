@@ -14,3 +14,4 @@ jobs:
           php tests/import-test.php
           php tests/gateway-client-test.php
           php tests/updater-test.php
+          python3 tests/package-isolation-test.py
