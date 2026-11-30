@@ -6,7 +6,6 @@ on:
   push:
     branches: [feat/portable-content-local-leasing-v1]
     paths:
-      - syndamorph-unpacker-poc/syndamorph-unpacker-poc.php
       - .github/workflows/publish-v0.1.6.yml
 
 permissions:

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SyndaMorph Client Unpacker — Independence POC
  * Description: Installs portable Gutenberg content and renders its included SyndaMorph components locally.
- * Version: 0.1.6
+ * Version: 0.1.7
  * Update URI: https://github.com/gnznovus/syndamorph-unpacker
  * Requires at least: 6.5
  * Requires PHP: 8.1
@@ -268,6 +268,40 @@ add_action( 'wp_ajax_smup_gateway_connect', static function (): void {
     wp_send_json_success( array() );
 } );
 
+/** Render validated lease metadata, including packages with no published versions. */
+function smup_render_gateway_packages( array $remote_packages ): void {
+    if ( empty( $remote_packages ) ) {
+        echo '<p>No packages under an active lease.</p>';
+        return;
+    }
+    ?>
+            <table class="widefat striped"><thead><tr><th>Private package</th><th>Published version</th><th>Action</th></tr></thead><tbody>
+            <?php foreach ( $remote_packages as $item ) : ?>
+              <?php if ( empty( $item['versions'] ) ) : ?>
+                <tr>
+                  <td><?php echo esc_html( $item['name'] ); ?></td>
+                  <td>Awaiting publication</td>
+                  <td><button type="button" class="button" disabled>Download &amp; Unpack</button></td>
+                </tr>
+              <?php endif; ?>
+              <?php foreach ( $item['versions'] as $version ) : ?>
+                <tr>
+                  <td><?php echo esc_html( $item['name'] ); ?></td>
+                  <td><?php echo esc_html( $version['version'] ); ?> (<?php echo esc_html( size_format( $version['size'] ) ); ?>)</td>
+                  <td><form method="post">
+                    <?php wp_nonce_field( 'smup_import', 'smup_nonce' ); ?>
+                    <input type="hidden" name="smup_action" value="gateway_import">
+                    <input type="hidden" name="gateway_package" value="<?php echo esc_attr( $item['id'] ); ?>">
+                    <input type="hidden" name="gateway_version" value="<?php echo esc_attr( $version['version'] ); ?>">
+                    <?php submit_button( 'Download &amp; Unpack', 'secondary', 'submit', false ); ?>
+                  </form></td>
+                </tr>
+              <?php endforeach; ?>
+            <?php endforeach; ?>
+            </tbody></table>
+    <?php
+}
+
 function smup_render_page(): void {
     if ( ! current_user_can( 'manage_options' ) ) { return; }
     $notice = null;
@@ -339,26 +373,8 @@ function smup_render_page(): void {
           </div>
           <?php if ( is_wp_error( $remote_packages ) ) : ?>
             <div class="notice notice-warning inline"><p><?php echo esc_html( $remote_packages->get_error_message() ); ?></p></div>
-          <?php elseif ( empty( $remote_packages ) ) : ?>
-            <p>No downloadable packages under an active lease.</p>
           <?php else : ?>
-            <table class="widefat striped"><thead><tr><th>Private package</th><th>Published version</th><th>Action</th></tr></thead><tbody>
-            <?php foreach ( $remote_packages as $item ) : ?>
-              <?php foreach ( $item['versions'] as $version ) : ?>
-                <tr>
-                  <td><?php echo esc_html( $item['name'] ); ?></td>
-                  <td><?php echo esc_html( $version['version'] ); ?> (<?php echo esc_html( size_format( $version['size'] ) ); ?>)</td>
-                  <td><form method="post">
-                    <?php wp_nonce_field( 'smup_import', 'smup_nonce' ); ?>
-                    <input type="hidden" name="smup_action" value="gateway_import">
-                    <input type="hidden" name="gateway_package" value="<?php echo esc_attr( $item['id'] ); ?>">
-                    <input type="hidden" name="gateway_version" value="<?php echo esc_attr( $version['version'] ); ?>">
-                    <?php submit_button( 'Download &amp; Unpack', 'secondary', 'submit', false ); ?>
-                  </form></td>
-                </tr>
-              <?php endforeach; ?>
-            <?php endforeach; ?>
-            </tbody></table>
+            <?php smup_render_gateway_packages( $remote_packages ); ?>
           <?php endif; ?>
         <?php endif; ?>
         <p class="description">Manual updates only. Gateway revocation prevents future downloads, not access to already imported content.</p>

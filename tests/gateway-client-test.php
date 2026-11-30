@@ -18,6 +18,8 @@ function wp_remote_request($url, $args) {
     if ($status !== 200) return ['status' => $status, 'body' => '{"error":"denied"}'];
     if (str_ends_with($url, '/v1/client/me'))
         return ['status' => 200, 'body' => '{"id":"cus_aaaaaaaaaaaaaaaaaaaaaaaa","name":"Client A"}'];
+    if (str_ends_with($url, '/v1/packages') && isset($GLOBALS['smup_test_package_response']))
+        return ['status' => 200, 'body' => json_encode(['packages' => $GLOBALS['smup_test_package_response']])];
     if (str_ends_with($url, '/v1/packages'))
         return ['status' => 200, 'body' => '{"packages":[{"id":"pkg_bbbbbbbbbbbbbbbbbbbbbbbb","name":"A package","versions":[{"version":"1.0.0","sha256":"' . str_repeat('a', 64) . '","size":100}]}]}'];
     if (str_ends_with($url, '/downloads'))
@@ -64,3 +66,29 @@ delete_option('smup_gateway_connection');
 expect(smup_gateway_config() === [], 'Credential remained after disconnect');
 expect(count($GLOBALS['posts']) === 1, 'Remote connection changed local imported pattern');
 echo "PASS: HTTPS and pinned local transport, encrypted credential, discovery, grant checksum denial, lease denial, disconnect independence\n";
+
+/* Exercise real table output for both metadata-only and published leases. */
+function esc_html($value) { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
+function esc_attr($value) { return esc_html($value); }
+function size_format($value) { return $value . ' B'; }
+function wp_nonce_field(...$args) { echo '<input type="hidden" name="smup_nonce" value="test">'; }
+function submit_button($label, ...$args) { echo '<button type="submit">' . $label . '</button>'; }
+function render_gateway_test(array $packages): string {
+    ob_start();
+    smup_render_gateway_packages($packages);
+    return ob_get_clean();
+}
+expect(is_array(smup_gateway_connect($url, $key)), 'Reconnect for metadata visibility failed');
+$pending = ['id' => 'pkg_cccccccccccccccccccccccc', 'name' => 'Test <01>', 'versions' => []];
+$GLOBALS['smup_test_package_response'] = [$pending];
+$metadata = smup_gateway_packages();
+expect($metadata === [$pending], 'Metadata-only lease not retained by client');
+$html = render_gateway_test($metadata);
+expect(str_contains($html, 'Test &lt;01&gt;') && str_contains($html, 'Awaiting publication'), 'Pending package row missing or unescaped');
+expect(str_contains($html, 'disabled') && !str_contains($html, 'gateway_import') && !str_contains($html, '<form'), 'Pending package offers import action');
+expect(is_wp_error(smup_gateway_import($pending['id'], '1.0.0')), 'Unpublished package import accepted');
+$mixed = render_gateway_test(array_merge($metadata, $packages));
+expect(substr_count($mixed, '<tr>') === 3 && substr_count($mixed, 'gateway_import') === 1 && str_contains($mixed, '1.0.0'), 'Mixed package rows incorrect');
+expect(str_contains(render_gateway_test([]), 'No packages under an active lease.'), 'No-lease state missing');
+delete_option('smup_gateway_connection');
+echo "PASS: metadata-only, published, mixed and empty lease table states\n";

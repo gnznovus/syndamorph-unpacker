@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.7] - 2026-11-30
+
+- Display active leased packages even when no design version has been published.
+- Show an awaiting-publication status and disabled download action; distinguish an empty lease list from an unpublished package.
+- Add regression coverage for metadata-only, published, mixed and empty lease lists. No change to authentication, download authorization or installed content.
+
 ## [0.1.6] - 2026-11-30
 
 - Isolate bundled production component PHP functions and callbacks from the producer.
