@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SyndaMorph Client Unpacker — Independence POC
  * Description: Installs portable Gutenberg content and renders its included SyndaMorph components locally.
- * Version: 0.1.6-rc.2
+ * Version: 0.1.6
  * Update URI: https://github.com/gnznovus/syndamorph-unpacker
  * Requires at least: 6.5
  * Requires PHP: 8.1

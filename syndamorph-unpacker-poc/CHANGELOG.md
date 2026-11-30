@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — coexistence hardening
+## [0.1.6] - 2026-11-30
 
 - Isolate bundled production component PHP functions and callbacks from the producer.
 - Preserve producer ownership of shared block hooks while keeping portable validation, page canvas and typography available.

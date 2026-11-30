@@ -13,9 +13,9 @@ See [plugin documentation](syndamorph-unpacker-poc/README.md) and [updater test 
 ```sh
 php tests/import-test.php
 php tests/updater-test.php
-python3 scripts/package_release.py . dist/syndamorph-unpacker-poc.zip 0.1.6-rc.2
+python3 scripts/package_release.py . dist/syndamorph-unpacker-poc.zip 0.1.6
 ```
 
-The updater requires a **published stable GitHub Release** with the exact asset `syndamorph-unpacker-poc.zip`. A source archive is not an update package. The release workflow creates a draft and never publishes without approval.
+The updater requires a **published stable GitHub Release** with the exact asset `syndamorph-unpacker-poc.zip`. A source archive is not an update package. The normal release workflow creates a draft. The separately authorized 0.1.6 coexistence release is published from the portable-content branch by its version-specific release workflow.
 
 This repository owns the Unpacker implementation. SyndaMorph's repo owns the production backend and source conversion tools, not this client installation plugin.
