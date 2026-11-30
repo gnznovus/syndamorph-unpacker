@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 if (!defined('ABSPATH')) exit;
 
 function syndamorph_native_square_grid_css(): string {
@@ -25,11 +27,11 @@ function syndamorph_native_literal_apostrophes(string $html,array $block): strin
 }
 
 if(function_exists('add_filter')){
-    add_filter('render_block_core/paragraph','syndamorph_native_literal_apostrophes',10,2);
-    add_filter('render_block_core/heading','syndamorph_native_literal_apostrophes',10,2);
+    syndamorph_runtime_add_filter('render_block_core/paragraph',__NAMESPACE__ . '\\syndamorph_native_literal_apostrophes',10,2);
+    syndamorph_runtime_add_filter('render_block_core/heading',__NAMESPACE__ . '\\syndamorph_native_literal_apostrophes',10,2);
 }
 
-if(function_exists('add_action'))add_action('init',static function():void {
+if(function_exists('add_action'))syndamorph_runtime_add_action('init',static function():void {
     register_block_style('core/group',array('name'=>'sm-compact-guarantee','label'=>__('Compact guarantee','syndamorph')));
     register_block_style('core/group',array('name'=>'sm-compact-booking','label'=>__('Compact booking summary','syndamorph')));
 });
@@ -49,7 +51,7 @@ function syndamorph_native_recorded_desktop_width_css(): string {
     return '@media(min-width:1024px){.wp-block-group.sm-recorded-desktop-width{min-width:1280px}}';
 }
 
-if(function_exists('add_action'))add_action('enqueue_block_assets',static function():void {
+if(function_exists('add_action'))syndamorph_runtime_add_action('enqueue_block_assets',static function():void {
     wp_register_style('syndamorph-square-grid',false);
     wp_enqueue_style('syndamorph-square-grid');
     wp_add_inline_style('syndamorph-square-grid',syndamorph_native_square_grid_css());

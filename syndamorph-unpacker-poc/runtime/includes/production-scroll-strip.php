@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 if (!defined('ABSPATH')) exit;
 
 function syndamorph_scroll_strip_css(): string {
@@ -10,9 +12,9 @@ function syndamorph_scroll_strip_css(): string {
         '.wp-block-group.sm-scroll-strip:focus-visible{outline:2px solid currentColor;outline-offset:-2px}';
 }
 
-if(function_exists('add_filter'))add_filter('render_block_core/group',static function(string $html): string {
+if(function_exists('add_filter'))syndamorph_runtime_add_filter('render_block_core/group',static function(string $html): string {
     if(!str_contains($html,'sm-scroll-strip')||!class_exists('WP_HTML_Tag_Processor'))return $html;
-    $tag=new WP_HTML_Tag_Processor($html);
+    $tag=new \WP_HTML_Tag_Processor($html);
     if(!$tag->next_tag()||!$tag->has_class('sm-scroll-strip'))return $html;
     $tag->set_attribute('tabindex','0');
     $tag->set_attribute('role','group');
@@ -20,7 +22,7 @@ if(function_exists('add_filter'))add_filter('render_block_core/group',static fun
     return $tag->get_updated_html();
 });
 
-if(function_exists('add_action'))add_action('enqueue_block_assets',static function():void {
+if(function_exists('add_action'))syndamorph_runtime_add_action('enqueue_block_assets',static function():void {
     wp_register_style('syndamorph-scroll-strip',false);
     wp_enqueue_style('syndamorph-scroll-strip');
     wp_add_inline_style('syndamorph-scroll-strip',syndamorph_scroll_strip_css());

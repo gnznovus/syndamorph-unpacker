@@ -14,5 +14,9 @@ jobs:
           php tests/import-test.php
           php tests/gateway-client-test.php
           php tests/updater-test.php
+          for MODE in standalone producer-first unpacker-entry-first activate-producer legacy-first; do
+            php tests/runtime-coexistence-test.php "$MODE"
+          done
+          python3 scripts/refresh_runtime.py --check
           VERSION=$(sed -n 's/^ \* Version: //p' syndamorph-unpacker-poc/syndamorph-unpacker-poc.php)
           python3 scripts/package_release.py . dist/syndamorph-unpacker-poc.zip "$VERSION"

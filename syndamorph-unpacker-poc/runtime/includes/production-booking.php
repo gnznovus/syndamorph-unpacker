@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 /** Editable booking summary with local guest and rate state. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -88,7 +90,7 @@ function syndamorph_booking_render( array $attributes ): string {
     return ob_get_clean();
 }
 
-add_action( 'init', static function (): void {
+syndamorph_runtime_add_action( 'init', static function (): void {
     $plugin = dirname( __DIR__ ) . '/syndamorph.php';
     $url = static fn( string $name ): string => plugins_url( 'assets/' . $name, $plugin );
     $version = static fn( string $name ): string => (string) filemtime( dirname( __DIR__ ) . '/assets/' . $name );
@@ -105,6 +107,6 @@ add_action( 'init', static function (): void {
             'overlap' => array( 'type' => 'boolean', 'default' => false ) ),
         'supports' => array( 'html' => false, 'customClassName' => false ),
         'style' => 'syndamorph-booking', 'view_script' => 'syndamorph-booking-view',
-        'editor_script' => 'syndamorph-booking-editor', 'render_callback' => 'syndamorph_booking_render',
+        'editor_script' => 'syndamorph-booking-editor', 'render_callback' => __NAMESPACE__ . '\\syndamorph_booking_render',
     ) );
 } );

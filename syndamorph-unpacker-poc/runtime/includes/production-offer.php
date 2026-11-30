@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 /** Editable desktop offer with an in-page dismissal and no external action. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -41,7 +43,7 @@ function syndamorph_offer_render( array $attributes ): string {
     return ob_get_clean();
 }
 
-add_action( 'init', static function (): void {
+syndamorph_runtime_add_action( 'init', static function (): void {
     $plugin = dirname( __DIR__ ) . '/syndamorph.php';
     $asset = static fn( string $name ): string => plugins_url( 'assets/' . $name, $plugin );
     $version = static fn( string $name ): string => (string) filemtime( dirname( __DIR__ ) . '/assets/' . $name );
@@ -55,6 +57,6 @@ add_action( 'init', static function (): void {
         'attributes' => array( 'copy' => array( 'type' => 'object', 'default' => array() ) ),
         'supports' => array( 'html' => false, 'customClassName' => false, 'multiple' => false ),
         'editor_script' => 'syndamorph-offer-editor', 'view_script' => 'syndamorph-offer-view',
-        'style' => 'syndamorph-offer', 'render_callback' => 'syndamorph_offer_render',
+        'style' => 'syndamorph-offer', 'render_callback' => __NAMESPACE__ . '\\syndamorph_offer_render',
     ) );
 } );

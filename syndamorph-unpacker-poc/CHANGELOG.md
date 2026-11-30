@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — coexistence hardening
+
+- Isolate bundled production component PHP functions and callbacks from the producer.
+- Preserve producer ownership of shared block hooks while keeping portable validation, page canvas and typography available.
+- Clear the release heartbeat on Unpacker deactivation.
+- Add activation-order and lifecycle regression coverage and a safe Runtime refresh workflow.
+
 ## [0.1.6-rc.2] - 2026-11-29
 
 - Bundle SyndaMorph Runtime with Unpacker so portable custom blocks and production pages use one active plugin.

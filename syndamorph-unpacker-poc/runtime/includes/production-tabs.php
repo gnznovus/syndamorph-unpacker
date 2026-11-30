@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 if (!defined('ABSPATH')) exit;
 
 function syndamorph_tabs_panels($panels): ?array {
@@ -72,8 +74,8 @@ function syndamorph_tabs_register(): void {
         'attributes'=>array('panelData'=>array('type'=>'string','default'=>''),'component'=>array('type'=>'string'),
             'appearance'=>array('type'=>'string','enum'=>array('standard'))),
         'editor_script'=>'syndamorph-tabs-editor','view_script'=>'syndamorph-tabs-view','style'=>'syndamorph-tabs',
-        'render_callback'=>'syndamorph_tabs_render',
+        'render_callback'=>__NAMESPACE__ . '\\syndamorph_tabs_render',
     ));
 }
 
-if(function_exists('add_action'))add_action('init','syndamorph_tabs_register');
+if(function_exists('add_action'))syndamorph_runtime_add_action('init',__NAMESPACE__ . '\\syndamorph_tabs_register');

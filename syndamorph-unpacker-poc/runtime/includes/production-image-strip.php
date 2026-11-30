@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 if (!defined('ABSPATH')) exit;
 
 function syndamorph_image_strip_css(): string {
@@ -12,14 +14,14 @@ function syndamorph_image_strip_css(): string {
 }
 
 if(function_exists('add_action')){
-    add_action('enqueue_block_assets',static function():void {
+    syndamorph_runtime_add_action('enqueue_block_assets',static function():void {
         wp_register_style('syndamorph-source-image-strip',false,array(),null);
         wp_enqueue_style('syndamorph-source-image-strip');
         wp_add_inline_style('syndamorph-source-image-strip',syndamorph_image_strip_css());
     });
-    add_filter('render_block_core/group',static function(string $html,array $block):string {
+    syndamorph_runtime_add_filter('render_block_core/group',static function(string $html,array $block):string {
         if(($block['attrs']['className']??null)!=='sm-source-image-strip')return $html;
-        $tags=new WP_HTML_Tag_Processor($html);
+        $tags=new \WP_HTML_Tag_Processor($html);
         if($tags->next_tag()&&$tags->has_class('sm-source-image-strip')){
             $tags->set_attribute('tabindex','0');
             $tags->set_attribute('role','group');
@@ -27,20 +29,20 @@ if(function_exists('add_action')){
         }
         return $tags->get_updated_html();
     },10,2);
-    add_filter('render_block_core/image',static function(string $html,array $block):string {
+    syndamorph_runtime_add_filter('render_block_core/image',static function(string $html,array $block):string {
         if(!in_array($block['attrs']['className']??null,array('sm-source-strip-image','sm-source-linked-image','sm-source-compact-badge','sm-source-footer-logo'),true))return $html;
         $id=$block['attrs']['id']??null;
         $hash=is_int($id)?get_post_meta($id,'_syndamorph_source_strip_sha256',true):null;
-        $tags=new WP_HTML_Tag_Processor($html);
+        $tags=new \WP_HTML_Tag_Processor($html);
         if(is_string($hash)&&preg_match('/^[a-f0-9]{64}$/D',$hash)&&
             $tags->next_tag('IMG')&&$tags->get_attribute('src')===wp_get_attachment_url($id)){
             $tags->set_attribute('data-sm-source-image',$id.':'.$hash);
         }
         return $tags->get_updated_html();
     },10,2);
-    add_filter('wp_content_img_tag',static function(string $html):string {
+    syndamorph_runtime_add_filter('wp_content_img_tag',static function(string $html):string {
         if(!str_contains($html,'data-sm-source-image'))return $html;
-        $tags=new WP_HTML_Tag_Processor($html);
+        $tags=new \WP_HTML_Tag_Processor($html);
         if(!$tags->next_tag('IMG'))return $html;
         $image=syndamorph_image_strip_attachment($tags);
         if($image!==null){

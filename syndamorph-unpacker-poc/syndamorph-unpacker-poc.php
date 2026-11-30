@@ -14,6 +14,11 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/gateway-client.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/portable-package.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/portable-install.php';
 
+// Clear every heartbeat occurrence before its custom schedule disappears.
+register_deactivation_hook( __FILE__, static function (): void {
+    wp_clear_scheduled_hook( SMUP_HEARTBEAT );
+} );
+
 // Wait for other plugins' entry points before choosing the bundled Runtime. A legacy
 // standalone Runtime may already own these functions and register its own hooks.
 add_action( 'plugins_loaded', static function (): void {

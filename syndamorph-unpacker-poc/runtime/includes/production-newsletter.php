@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 /** Editable archived newsletter layout with a local country selector. */
 if(!defined('ABSPATH'))exit;
 
@@ -78,7 +80,7 @@ function syndamorph_newsletter_render(array $attrs): string {
     return ob_get_clean();
 }
 
-add_action('init',static function():void{
+syndamorph_runtime_add_action('init',static function():void{
     $plugin=dirname(__DIR__).'/syndamorph.php';
     $asset=static fn($file)=>plugins_url('assets/'.$file,$plugin);
     $version=static fn($file)=>(string)filemtime(dirname($plugin).'/assets/'.$file);
@@ -92,6 +94,6 @@ add_action('init',static function():void{
             'profile'=>array('type'=>'object','default'=>array())),
         'supports'=>array('align'=>array('full'),'html'=>false,'customClassName'=>false,'multiple'=>false,'inserter'=>false),
         'editor_script'=>'syndamorph-newsletter-editor','view_script'=>'syndamorph-newsletter-view',
-        'style'=>'syndamorph-newsletter','render_callback'=>'syndamorph_newsletter_render',
+        'style'=>'syndamorph-newsletter','render_callback'=>__NAMESPACE__ . '\\syndamorph_newsletter_render',
     ));
 });

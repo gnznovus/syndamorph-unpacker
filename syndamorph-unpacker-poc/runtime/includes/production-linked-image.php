@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 if (!defined('ABSPATH')) exit;
 
 function syndamorph_linked_editorial_css(): string {
@@ -7,7 +9,7 @@ function syndamorph_linked_editorial_css(): string {
     return is_string($css)?str_replace("\r\n","\n",$css):'';
 }
 
-add_action('enqueue_block_assets',static function():void {
+syndamorph_runtime_add_action('enqueue_block_assets',static function():void {
     wp_register_style('syndamorph-linked-editorial',false,array(),null);
     wp_enqueue_style('syndamorph-linked-editorial');
     wp_add_inline_style('syndamorph-linked-editorial',syndamorph_linked_editorial_css());

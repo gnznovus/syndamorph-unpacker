@@ -26,6 +26,7 @@ function parse_blocks($s) {
 }
 function add_action(...$args) {}
 function add_filter(...$args) {}
+function register_deactivation_hook(...$args) {}
 function wp_json_encode($v,$flags=0){return json_encode($v,$flags);}
 function sanitize_text_field($s){return trim(strip_tags($s));}
 function wp_slash($v){return $v;}

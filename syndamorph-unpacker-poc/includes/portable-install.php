@@ -52,6 +52,18 @@ function smup_portable_remap_html( string $html, array $by_url, array $by_id, ar
     return $tags->get_updated_html();
 }
 
+/** Validate against the bundled V1 schema, or the legacy standalone Runtime. */
+function smup_portable_component_value( string $validator, $value ) {
+    $bundled = 'SyndaMorph\\Unpacker\\Runtime\\' . $validator;
+    if ( function_exists( $bundled ) ) {
+        return $bundled( $value );
+    }
+    if ( function_exists( 'syndamorph_runtime_components' ) && function_exists( $validator ) ) {
+        return $validator( $value );
+    }
+    return null;
+}
+
 function smup_portable_remap_blocks( array $blocks, array $media, array &$requirements, array &$references, int &$count, int $depth = 0 ): array {
     if ( $depth > 40 ) { throw new RuntimeException( 'Portable block nesting exceeds its limit.' ); }
     $core = explode( ' ', 'group columns column heading paragraph separator spacer buttons button list list-item quote image details' );
@@ -71,11 +83,11 @@ function smup_portable_remap_blocks( array $blocks, array $media, array &$requir
         }
         $attrs = $block['attrs'];
         if ( 'syndamorph' === $namespace && null === match ( $type ) {
-            'recorded-header' => syndamorph_header_content( $attrs['navigation'] ?? null ),
-            'booking-summary' => syndamorph_booking_copy( $attrs['copy'] ?? array() ),
-            'desktop-offer' => syndamorph_offer_copy( $attrs['copy'] ?? null ),
-            'recorded-newsletter' => syndamorph_newsletter_profile( $attrs['profile'] ?? null ),
-            'tabs' => syndamorph_tabs_decode( $attrs['panelData'] ?? null ),
+            'recorded-header' => smup_portable_component_value( 'syndamorph_header_content', $attrs['navigation'] ?? null ),
+            'booking-summary' => smup_portable_component_value( 'syndamorph_booking_copy', $attrs['copy'] ?? array() ),
+            'desktop-offer' => smup_portable_component_value( 'syndamorph_offer_copy', $attrs['copy'] ?? null ),
+            'recorded-newsletter' => smup_portable_component_value( 'syndamorph_newsletter_profile', $attrs['profile'] ?? null ),
+            'tabs' => smup_portable_component_value( 'syndamorph_tabs_decode', $attrs['panelData'] ?? null ),
         } ) {
             throw new RuntimeException( 'A custom block does not match its Runtime component contract.' );
         }

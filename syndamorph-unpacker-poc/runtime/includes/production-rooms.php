@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 if (!defined('ABSPATH')) exit;
 
 function syndamorph_rooms_asset(string $filename): string {
@@ -11,16 +13,16 @@ function syndamorph_rooms_fingerprint(): string {
     return hash('sha256',syndamorph_rooms_asset('production-rooms.css')."\0".syndamorph_rooms_asset('production-rooms-view.js'));
 }
 
-add_action('enqueue_block_assets',static function():void {
+syndamorph_runtime_add_action('enqueue_block_assets',static function():void {
     wp_enqueue_style('syndamorph-room-showcase',plugins_url('assets/production-rooms.css',dirname(__DIR__).'/syndamorph.php'),
         array(),syndamorph_rooms_fingerprint());
 });
-add_action('init',static function():void {
+syndamorph_runtime_add_action('init',static function():void {
     wp_register_script('syndamorph-room-showcase',plugins_url('assets/production-rooms-view.js',dirname(__DIR__).'/syndamorph.php'),
         array(),syndamorph_rooms_fingerprint(),true);
 });
 
-add_filter('render_block_core/group',static function(string $html,array $block): string {
+syndamorph_runtime_add_filter('render_block_core/group',static function(string $html,array $block): string {
     $class=$block['attrs']['className']??'';
     if($class==='sm-rooms-layout'){
         wp_enqueue_script('syndamorph-room-showcase');
@@ -28,7 +30,7 @@ add_filter('render_block_core/group',static function(string $html,array $block):
     }
     if(!in_array($class,array('sm-rooms-controls','sm-rooms-carousel','sm-rooms-category-header','sm-rooms-strip'),true)&&
         !preg_match('/^sm-rooms-(?:category|detail) sm-rooms-(?:category|detail)-[0-3]$/D',$class))return $html;
-    $tags=new WP_HTML_Tag_Processor($html);
+    $tags=new \WP_HTML_Tag_Processor($html);
     if(!$tags->next_tag('DIV'))return $html;
     if($class==='sm-rooms-carousel')$tags->set_attribute('data-sm-room-photo','0');
     elseif($class==='sm-rooms-category-header'){

@@ -8,6 +8,14 @@ Install and activate the Unpacker ZIP. It includes the SyndaMorph Runtime for cu
 
 To upgrade a site with a standalone Runtime, replace the existing Unpacker in place, then deactivate the standalone Runtime and check a previously imported page. If both plugins are active, the standalone Runtime serves its existing components until it is deactivated. Replacing Unpacker in place retains its Gateway connection and installed WordPress content.
 
+### Coexistence with the production plugin
+
+SyndaMorph owns shared Gutenberg block registrations while its production component API is loaded. Unpacker keeps its bundled PHP helpers in a private namespace and uses its own V1 validators, portable canvas and document/font CSS. If SyndaMorph is deactivated, the next request restores bundled registration. An existing standalone Runtime retains its original migration precedence; do not activate the legacy standalone Runtime together with the producer.
+
+The bundled Runtime never declares the producer's global component functions, including when the producer is activated after WordPress has already loaded Unpacker. The updater heartbeat is cleared on Unpacker deactivation.
+
+The producer's known V1 custom block registrations must have a callable renderer and the expected attribute; unavailable components are not advertised. Exact package manifest version checks remain in effect. This is a compatibility check against known V1 components, not an independent producer version negotiation protocol.
+
 For remote Gateway connections, use a public HTTPS origin. For a customer-only loopback Gateway on a local WordPress site, explicitly set the deployment values in `wp-config.php`.
 
 ```php
@@ -32,6 +40,18 @@ php tests/import-test.php
 php tests/gateway-client-test.php
 php tests/portable-package-test.php
 php tests/updater-test.php
+for MODE in standalone producer-first unpacker-entry-first activate-producer legacy-first; do php tests/runtime-coexistence-test.php "$MODE"; done
+python3 scripts/refresh_runtime.py --check
 ```
 
-The portable archive test requires PHP ZipArchive. The producer's `runtime/build.py --bundle` generates `syndamorph-unpacker-poc/runtime/` and its checksum inventory. Commit the generated tree with changes to the client compatibility contract. The release packager verifies the inventory before writing the plugin ZIP. See the [producer's portable content contract](https://github.com/gnznovus/SyndaMorph/blob/feat/secure-gateway-leasing-v1/docs/portable-content-v1.md).
+The portable archive test requires PHP ZipArchive. Generate the producer bundle into a **separate staging directory**, then import it with the private namespace transform. Do not overwrite the committed Unpacker Runtime directly:
+
+```text
+# From producer checkout:
+python runtime/build.py --bundle /path/to/staged-runtime
+# From Unpacker checkout:
+python scripts/refresh_runtime.py /path/to/staged-runtime
+python scripts/refresh_runtime.py --check
+```
+
+The refresh utility retains Unpacker's ownership bootstrap, isolates component functions and callbacks, checks the file set and updates the checksum inventory. Review changes and run regression tests before committing. The release packager verifies the inventory before writing the plugin ZIP. See the [producer's portable content contract](https://github.com/gnznovus/SyndaMorph/blob/feat/secure-gateway-leasing-v1/docs/portable-content-v1.md).

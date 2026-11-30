@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 if (!defined('ABSPATH')) exit;
 
 function syndamorph_disclosures_css(): string {
@@ -18,16 +20,16 @@ function syndamorph_disclosures_css(): string {
         $bordered.'>details>p{line-height:1.7;padding:0 48px 24px 0}}';
 }
 
-if(function_exists('add_action'))add_action('enqueue_block_assets',static function():void{
+if(function_exists('add_action'))syndamorph_runtime_add_action('enqueue_block_assets',static function():void{
     wp_register_style('syndamorph-disclosures',false);
     wp_enqueue_style('syndamorph-disclosures');
     wp_add_inline_style('syndamorph-disclosures',syndamorph_disclosures_css());
 });
 
 /** Scope browser exclusivity to this rendered instance, including repeated patterns. */
-if(function_exists('add_filter'))add_filter('render_block_core/group',static function(string $html):string {
+if(function_exists('add_filter'))syndamorph_runtime_add_filter('render_block_core/group',static function(string $html):string {
     if(!str_contains($html,'sm-disclosure-group')||!class_exists('WP_HTML_Tag_Processor'))return $html;
-    $tag=new WP_HTML_Tag_Processor($html);
+    $tag=new \WP_HTML_Tag_Processor($html);
     if(!$tag->next_tag()||!$tag->has_class('sm-disclosure-group'))return $html;
     $name=wp_unique_id('sm-disclosure-instance-');
     while($tag->next_tag(array('tag_name'=>'DETAILS','class_name'=>'wp-block-details'))){

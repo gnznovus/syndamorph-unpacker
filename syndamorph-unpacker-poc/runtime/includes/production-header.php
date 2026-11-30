@@ -1,4 +1,6 @@
 <?php
+namespace SyndaMorph\Unpacker\Runtime;
+
 /** Editable source-backed header. URLs are rendered as links and never fetched by this block. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -48,16 +50,16 @@ function syndamorph_header_content( $data ): ?array {
     if ( ! is_int( $data['logoId'] ) || $data['logoId'] < 1 ||
         ! syndamorph_header_url( $data['homeUrl'] ) || ! syndamorph_header_url( $data['rateUrl'] ) ||
         count( array_filter( array_intersect_key( $data, array_flip( array( 'logoAlt', 'rateLabel', 'bookLabel', 'languageLabel' ) ) ),
-            'syndamorph_header_text' ) ) !== 4 ) { return null; }
+            __NAMESPACE__ . '\\syndamorph_header_text' ) ) !== 4 ) { return null; }
     $languages = $data['languages'];
     if ( ! is_array( $languages ) || ! array_is_list( $languages ) || count( $languages ) < 2 || count( $languages ) > 8 ||
-        count( array_filter( $languages, 'syndamorph_header_text' ) ) !== count( $languages ) ) { return null; }
+        count( array_filter( $languages, __NAMESPACE__ . '\\syndamorph_header_text' ) ) !== count( $languages ) ) { return null; }
     foreach ( array( 'utility', 'primary', 'compactPrimary', 'compactUtility' ) as $name ) {
         if ( ! $data[ $name ] || ! syndamorph_header_list( $data[ $name ], in_array( $name, array( 'utility', 'primary' ), true ) ) ) {
             return null;
         }
     }
-    return map_deep( $data, 'syndamorph_header_decode_text' );
+    return map_deep( $data, __NAMESPACE__ . '\\syndamorph_header_decode_text' );
 }
 
 function syndamorph_header_item_label( array $item ): string {
@@ -162,7 +164,7 @@ function syndamorph_recorded_header_render( array $attributes ): string {
     return ob_get_clean();
 }
 
-add_action( 'init', static function (): void {
+syndamorph_runtime_add_action( 'init', static function (): void {
     $plugin = dirname( __DIR__ ) . '/syndamorph.php';
     $url = static fn( string $file ): string => plugins_url( 'assets/' . $file, $plugin );
     $version = static fn( string $file ): string => (string) filemtime( dirname( __DIR__ ) . '/assets/' . $file );
@@ -177,7 +179,7 @@ add_action( 'init', static function (): void {
             'logoSha256' => array( 'type' => 'string' ) ),
         'supports' => array( 'html' => false, 'multiple' => false, 'customClassName' => false ),
         'editor_script' => 'syndamorph-header-editor', 'view_script' => 'syndamorph-header-view',
-        'style' => 'syndamorph-header', 'render_callback' => 'syndamorph_recorded_header_render',
+        'style' => 'syndamorph-header', 'render_callback' => __NAMESPACE__ . '\\syndamorph_recorded_header_render',
     ) );
     if ( function_exists( 'register_block_template' ) && wp_is_block_theme() ) {
         register_block_template( 'syndamorph//production-canvas', array(
