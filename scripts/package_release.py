@@ -7,6 +7,8 @@ main = (base / 'syndamorph-unpacker-poc.php').read_text()
 assert re.search(r'^ \* Version: '+re.escape(expected)+r'$', main, re.M), 'Version mismatch'
 assert ' * Update URI: https://github.com/gnznovus/syndamorph-unpacker' in main
 assert (base / 'includes/updater.php').exists()
+# Unpacker must never ship a duplicate SyndaMorph production runtime.
+assert not (base / 'runtime').exists(), 'Unexpected SyndaMorph runtime in Unpacker package'
 paths = sorted(x for x in base.rglob('*') if x.is_file())
 assert not any(p.is_symlink() for p in paths)
 out.parent.mkdir(parents=True, exist_ok=True)
