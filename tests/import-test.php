@@ -24,6 +24,8 @@ function parse_blocks($s) {
     preg_match_all('~<!-- wp:([a-z-]+(?:/[a-z-]+)?)(?:\\s+\\{[^>]*\\})?\\s*(?:/)?-->~', $s, $m);
     return array_map(fn($name)=>['blockName'=>(str_contains($name, '/') ? $name : 'core/'.$name), 'innerBlocks'=>[]], $m[1]);
 }
+function register_deactivation_hook($file, $callback) { $GLOBALS['deactivation_hook'] = $callback; }
+function wp_clear_scheduled_hook($hook) { $GLOBALS['cleared_hooks'][] = $hook; }
 function add_action(...$args) {}
 function add_filter(...$args) {}
 function wp_json_encode($v,$flags=0){return json_encode($v,$flags);}
@@ -41,6 +43,9 @@ function wp_set_object_terms(...$args){return true;}
 function wp_insert_term(...$args){return ['term_id'=>7];}
 require dirname(__DIR__) . '/syndamorph-unpacker-poc/syndamorph-unpacker-poc.php';
 function expect($ok,$msg){if(!$ok)throw new RuntimeException($msg);}
+expect(isset($GLOBALS['deactivation_hook']), 'Deactivation cleanup missing');
+$GLOBALS['deactivation_hook']();
+expect(($GLOBALS['cleared_hooks'] ?? []) === [SMUP_HEARTBEAT], 'Deactivation did not clear heartbeat');
 $package=smup_read_package();expect(is_array($package),'built-in package invalid: '.(is_wp_error($package)?$package->get_error_message():''));
 expect(is_wp_error(smup_validate_blocks('<!-- wp:custom/test --><div>x</div><!-- /wp:custom/test -->')),'custom allowed');
 $first=smup_import($package);expect(is_array($first),'first import failed: '.(is_wp_error($first)?$first->get_error_message():''));
