@@ -12,6 +12,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once plugin_dir_path( __FILE__ ) . 'includes/updater.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/gateway-client.php';
 
+// Remove the heartbeat before its custom cron interval disappears.
+register_deactivation_hook( __FILE__, static function (): void {
+    wp_clear_scheduled_hook( SMUP_HEARTBEAT );
+} );
+
 /** The published output is a WordPress-owned wp_block; no render hooks are registered. */
 const SMUP_MAX_ZIP_BYTES = 3145728;
 const SMUP_MAX_CONTENT_BYTES = 2097152;
