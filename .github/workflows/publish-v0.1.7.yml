@@ -1,6 +1,7 @@
 name: Publish approved Unpacker v0.1.7
 
 # One release only, explicitly authorized for the portable-content branch.
+# Includes the isolated Gateway fixture reset before publishing.
 # The default-branch draft workflow is unchanged.
 on:
   push:

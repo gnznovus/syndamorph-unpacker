@@ -78,6 +78,7 @@ function render_gateway_test(array $packages): string {
     smup_render_gateway_packages($packages);
     return ob_get_clean();
 }
+$GLOBALS['smup_gateway_http_status'] = 200;
 expect(is_array(smup_gateway_connect($url, $key)), 'Reconnect for metadata visibility failed');
 $pending = ['id' => 'pkg_cccccccccccccccccccccccc', 'name' => 'Test <01>', 'versions' => []];
 $GLOBALS['smup_test_package_response'] = [$pending];
