@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SyndaMorph Client Unpacker — Independence POC
  * Description: Installs portable Gutenberg content and renders its included SyndaMorph components locally.
- * Version: 0.1.7
+ * Version: 0.1.8
  * Update URI: https://github.com/gnznovus/syndamorph-unpacker
  * Requires at least: 6.5
  * Requires PHP: 8.1
@@ -244,6 +244,10 @@ add_action( 'admin_enqueue_scripts', static function ( string $hook ): void {
     if ( 'tools_page_smup-poc' !== $hook ) { return; }
     wp_enqueue_script( 'smup-gateway-connect', plugins_url( 'assets/gateway-connect.js', __FILE__ ), array(),
         (string) filemtime( __DIR__ . '/assets/gateway-connect.js' ), true );
+    if ( smup_dashboard_can_update() ) {
+        wp_enqueue_script( 'smup-dashboard-update', plugins_url( 'assets/dashboard-update.js', __FILE__ ),
+            array( 'updates' ), (string) filemtime( __DIR__ . '/assets/dashboard-update.js' ), true );
+    }
 } );
 
 function smup_connect_from_form() {

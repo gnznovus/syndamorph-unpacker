@@ -1,13 +1,13 @@
-name: Publish approved Unpacker v0.1.7
+name: Publish approved Unpacker v0.1.8
 
 # One release only, explicitly authorized for the portable-content branch.
-# Includes the isolated Gateway fixture reset before publishing.
+# Includes dashboard native updater regression tests.
 # The default-branch draft workflow is unchanged.
 on:
   push:
     branches: [feat/portable-content-local-leasing-v1]
     paths:
-      - .github/workflows/publish-v0.1.7.yml
+      - .github/workflows/publish-v0.1.8.yml
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG=v0.1.7
+          TAG=v0.1.8
           [[ "$(sed -n 's/^ \* Version: //p' syndamorph-unpacker-poc/syndamorph-unpacker-poc.php)" == "${TAG#v}" ]]
           [[ "$(sed -nE 's/^## \[([^]]+)\].*/\1/p' syndamorph-unpacker-poc/CHANGELOG.md | head -n 1)" == "${TAG#v}" ]]
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -48,6 +48,7 @@ jobs:
           php tests/import-test.php
           php tests/gateway-client-test.php
           php tests/updater-test.php
+          node tests/dashboard-update-test.cjs
           php tests/portable-package-test.php
           for MODE in standalone producer-first unpacker-entry-first activate-producer legacy-first; do
             php tests/runtime-coexistence-test.php "$MODE"
@@ -61,7 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG=v0.1.7
+          TAG=v0.1.8
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release already exists; no overwrite permitted." >&2
             exit 1
@@ -76,11 +77,11 @@ jobs:
           fi
           [[ "$REMOTE_COMMIT" == "$GITHUB_SHA" ]]
           gh release create "$TAG" dist/syndamorph-unpacker-poc.zip dist/syndamorph-unpacker-poc.zip.sha256 \
-            --verify-tag --draft --title "Unpacker $TAG — Leased package visibility" \
-            --notes "Display leased packages awaiting publication with a disabled download action. Existing authentication, installation and Runtime remain unchanged. Regression tests and package checksum validated."
+            --verify-tag --draft --title "Unpacker $TAG — One-click plugin updates" \
+            --notes "Install newer stable Unpacker releases directly from the dashboard using WordPress core. Retains heartbeat, manual checks and native filesystem fallback. Regression tests and package checksum validated."
           gh release download "$TAG" --dir verified-assets --pattern syndamorph-unpacker-poc.zip --pattern syndamorph-unpacker-poc.zip.sha256
           cmp dist/syndamorph-unpacker-poc.zip.sha256 verified-assets/syndamorph-unpacker-poc.zip.sha256
           (cd verified-assets && sha256sum --check syndamorph-unpacker-poc.zip.sha256)
           gh release edit "$TAG" --draft=false --latest
           gh release view "$TAG" --json isDraft,isPrerelease,tagName,assets \
-            --jq '(.isDraft == false) and (.isPrerelease == false) and (.tagName == "v0.1.7") and (([.assets[].name] | sort) == ["syndamorph-unpacker-poc.zip", "syndamorph-unpacker-poc.zip.sha256"])' | grep -qx true
+            --jq '(.isDraft == false) and (.isPrerelease == false) and (.tagName == "v0.1.8") and (([.assets[].name] | sort) == ["syndamorph-unpacker-poc.zip", "syndamorph-unpacker-poc.zip.sha256"])' | grep -qx true

@@ -86,3 +86,20 @@ check( [] === smup_release_metadata() && $GLOBALS['ttl'] === 60, 'Failed API res
 $fallback = $update( false, $data, SMUP_PLUGIN_FILE );
 check( is_array( $fallback ) && $fallback['version'] === '0.1.1' && '' === $fallback['package'], 'Missing release must still register supported no-update metadata' );
 print "PASS: GitHub release parsing, security gates, caching, WordPress update and plugin-info hooks\n";
+
+function current_user_can($cap) { return $cap === 'update_plugins' && ($GLOBALS['can_update'] ?? false); }
+function is_multisite() { return $GLOBALS['multisite'] ?? false; }
+function is_network_admin() { return $GLOBALS['network_admin'] ?? false; }
+$confirmed = ['ok' => true, 'version' => '0.1.8'];
+check(!smup_dashboard_update_available('0.1.7', $confirmed), 'Unauthorized dashboard update offered');
+$GLOBALS['can_update'] = true;
+check(smup_dashboard_update_available('0.1.7', $confirmed), 'New stable dashboard update missing');
+check(!smup_dashboard_update_available('0.1.8', $confirmed), 'Equal dashboard update offered');
+check(!smup_dashboard_update_available('0.1.9', $confirmed), 'Downgrade offered');
+check(!smup_dashboard_update_available('0.1.7', ['ok'=>false,'version'=>'0.1.8']), 'Unconfirmed update offered');
+check(!smup_dashboard_update_available('0.1.7', ['ok'=>true,'version'=>'0.1.8-rc1']), 'Prerelease offered');
+$GLOBALS['multisite'] = true;
+check(!smup_dashboard_update_available('0.1.7', $confirmed), 'Site admin multisite update offered');
+$GLOBALS['network_admin'] = true;
+check(smup_dashboard_update_available('0.1.7', $confirmed), 'Network admin update missing');
+echo "PASS: dashboard update permission and stable release gates\n";

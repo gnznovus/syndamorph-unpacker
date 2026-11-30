@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.8] - 2026-11-30
+
+- Add a direct native WordPress plugin update button to the release heartbeat dashboard, with progress, error handling and reload after success.
+- Preserve the manual check, scheduled heartbeat, stable-only release channel, and native filesystem credential fallback.
+- Restrict dashboard update controls to authorized plugin administrators. No changes to design leasing or Runtime.
+
 ## [0.1.7] - 2026-11-30
 
 - Display active leased packages even when no design version has been published.

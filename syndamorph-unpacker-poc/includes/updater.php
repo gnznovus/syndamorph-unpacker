@@ -171,6 +171,19 @@ add_action( 'admin_post_smup_force_update_check', static function (): void {
     exit;
 } );
 
+/** Dashboard controls are limited to the native plugin-update capability. */
+function smup_dashboard_can_update(): bool {
+    return current_user_can( 'update_plugins' ) && ( ! is_multisite() || is_network_admin() );
+}
+
+/** Only offer a confirmed, newer stable version to an authorized operator. */
+function smup_dashboard_update_available( string $installed, array $status ): bool {
+    $remote = $status['version'] ?? '';
+    return smup_dashboard_can_update() && ! empty( $status['ok'] ) &&
+        is_string( $remote ) && preg_match( '/^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/D', $remote ) &&
+        version_compare( $remote, $installed, '>' );
+}
+
 function smup_render_update_status(): void {
     if ( ! current_user_can( 'manage_options' ) ) { return; }
     $status = get_option( SMUP_UPDATE_STATUS, array() );
@@ -179,25 +192,43 @@ function smup_render_update_status(): void {
     $remote = (string) ( $status['version'] ?? '' );
     $last = ! empty( $status['checked_at'] ) ? wp_date( 'Y-m-d H:i:s T', (int) $status['checked_at'] ) : 'Never';
     $newer = $remote && version_compare( $remote, $version, '>' );
+    $can_update = smup_dashboard_can_update();
+    $direct_update = smup_dashboard_update_available( $version, $status );
     ?>
     <div style="background:#fff;border:1px solid #ccd0d4;border-radius:8px;padding:20px;margin:20px 0">
       <h2 style="margin-top:0">Plugin release heartbeat</h2>
       <p><strong>Installed:</strong> <?php echo esc_html( $version ); ?> · <strong>Latest published:</strong> <?php echo esc_html( $remote ?: 'Not confirmed' ); ?></p>
       <p><strong>Last GitHub check:</strong> <?php echo esc_html( $last ); ?> · <strong>Result:</strong> <?php echo esc_html( (string) ( $status['message'] ?? 'No checks recorded.' ) ); ?></p>
       <?php if ( $newer ) : ?>
-        <p><strong>Newer release detected.</strong> <a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>">Open Plugins to install the update</a>.</p>
+        <p><strong>Newer release detected.</strong></p>
+        <?php if ( $direct_update ) : ?>
+          <button type="button" class="button button-primary" id="smup-install-plugin-update"
+                  data-plugin="<?php echo esc_attr( SMUP_PLUGIN_FILE ); ?>"
+                  data-slug="syndamorph-unpacker-poc"
+                  data-reload="<?php echo esc_url( add_query_arg( 'page', 'smup-poc', admin_url( 'tools.php' ) ) ); ?>">
+            <?php echo esc_html( 'Update to v' . $remote ); ?>
+          </button>
+          <p id="smup-plugin-update-progress" role="status" aria-live="polite"></p>
+          <p><a href="<?php echo esc_url( self_admin_url( 'plugins.php' ) ); ?>">Open Plugins for manual installation or filesystem credentials</a></p>
+        <?php elseif ( $can_update ) : ?>
+          <p>Check GitHub again to confirm the available release.</p>
+        <?php else : ?>
+          <p>An authorized plugin administrator must install this update.</p>
+        <?php endif; ?>
       <?php elseif ( $remote && ! $newer ) : ?>
         <p>No newer published release detected.</p>
       <?php endif; ?>
       <?php if ( isset( $_GET['smup_update_check'] ) ) : ?>
         <p role="status"><?php echo 'checked' === sanitize_key( wp_unslash( $_GET['smup_update_check'] ) ) ? 'Manual release check completed.' : 'Manual release check completed; no eligible published release could be confirmed.'; ?></p>
       <?php endif; ?>
-      <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+      <?php if ( $can_update ) : ?>
+      <form method="post" id="smup-force-update-check" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
         <input type="hidden" name="action" value="smup_force_update_check">
         <?php wp_nonce_field( 'smup_force_update_check' ); ?>
         <?php submit_button( 'Check GitHub for updates now', 'secondary', 'submit', false ); ?>
       </form>
-      <p class="description">Checks automatically every 15 minutes when WP-Cron is running; manual check bypasses both update caches. Draft releases are not eligible. Updates are never installed by this button.</p>
+      <?php endif; ?>
+      <p class="description">Checks automatically every 15 minutes when WP-Cron is running. Checking does not install updates. The Update button uses the native WordPress plugin updater; only newer published stable releases are eligible.</p>
     </div>
     <?php
 }
